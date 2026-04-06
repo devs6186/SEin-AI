@@ -1,0 +1,17 @@
+{
+  "deployment_id": "deploy-example-001",
+  "service_name": "checkout-api",
+  "environment": "staging",
+  "signal": {
+    "cpu_usage": 87,
+    "memory_usage": 81,
+    "error_rate": 12.5,
+    "latency_p95_ms": 640,
+    "deploys_last_24h": 5,
+    "change_failure_rate": 0.31,
+    "failed_logins": 3,
+    "ticket_volume": 14,
+    "hour_of_day": 16,
+    "is_weekend": 0
+  }
+}

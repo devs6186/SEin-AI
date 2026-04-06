@@ -1,0 +1,8 @@
+{
+  "checked_at": "2026-04-05T19:39:04.458740+00:00",
+  "api_url": "http://127.0.0.1:8099/score",
+  "payload_file": "data/cicd_payload_sample.json",
+  "status": "service_unavailable",
+  "error": "HTTPConnectionPool(host='127.0.0.1', port=8099): Max retries exceeded with url: /score (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001C34E074910>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+  "fallback_decision": "proceed"
+}

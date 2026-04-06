@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: risk-gate-config
+  namespace: ai-incident-risk-gate
+data:
+  APP_ENV: "prod"
+  LOG_LEVEL: "INFO"
+  SERVICE_NAME: "ai-incident-risk-gate"
+  MODEL_PATH: "/app/models/incident_model.joblib"
+  MODEL_METADATA_PATH: "/app/models/model_metrics.json"
+  REGISTRY_CURRENT_PATH: "/app/registry/current.json"
+  USE_REGISTRY_POINTER: "true"
+  MAX_REQUEST_SIZE_BYTES: "262144"
+  GATE_FAIL_MODE: "fail_open"

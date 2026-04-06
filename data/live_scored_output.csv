@@ -1,0 +1,6 @@
+cpu_usage,memory_usage,error_rate,latency_p95_ms,deploys_last_24h,change_failure_rate,failed_logins,ticket_volume,hour_of_day,is_weekend,incident_risk_prob,risk_level,recommended_action,should_alert
+83,91,14.0,690,6,0.34,6,18,20,0,0.7974001129487317,HIGH,"Increase replica count, enforce deployment approval gates, and tighten alerting.",True
+92,88,18.0,760,7,0.42,7,22,17,0,0.7492630475169749,HIGH,"Increase replica count, enforce deployment approval gates, and tighten alerting.",True
+76,79,8.2,420,4,0.25,4,12,2,1,0.6978803719486006,HIGH,"Increase replica count, enforce deployment approval gates, and tighten alerting.",True
+58,62,3.5,240,2,0.1,1,7,11,0,0.30843776555557006,LOW,Normal operations. Keep baseline monitoring active.,False
+47,55,2.1,190,1,0.06,0,4,10,0,0.19699348423068455,LOW,Normal operations. Keep baseline monitoring active.,False

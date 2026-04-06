@@ -1,0 +1,88 @@
+name: risk-gate
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install bandit pip-audit requests
+
+      - name: Run tests
+        run: |
+          python scripts/train_model.py
+          python -m pytest -q
+
+      - name: Security scan
+        run: |
+          bandit -r app src scripts -q
+          pip-audit
+
+      - name: Build Docker image
+        run: |
+          docker build -t ai-incident-risk-gate:${{ github.sha }} .
+
+  incident-risk-gate:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+      RISK_GATE_URL: http://127.0.0.1:8080/score
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install requests
+
+      - name: Prepare model artifacts
+        run: |
+          python scripts/train_model.py --seed 42
+
+      - name: Start risk gate API
+        run: |
+          python -m uvicorn app.api:app --host 127.0.0.1 --port 8080 &
+          sleep 4
+          curl --fail http://127.0.0.1:8080/healthz
+
+      - name: Run incident risk gate
+        id: gate
+        run: |
+          python scripts/cicd_gate_check.py \
+            --api-url "$RISK_GATE_URL" \
+            --payload-file data/cicd_payload_sample.json \
+            --audit-output logs/cicd_gate_decision.json \
+            --fail-open
+
+      - name: Upload gate audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: incident-risk-gate-audit
+          path: logs/cicd_gate_decision.json

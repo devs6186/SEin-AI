@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: ai-incident-risk-gate
+  name: risk-gate-role
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: risk-gate-rolebinding
+  namespace: ai-incident-risk-gate
+subjects:
+  - kind: ServiceAccount
+    name: risk-gate-sa
+    namespace: ai-incident-risk-gate
+roleRef:
+  kind: Role
+  name: risk-gate-role
+  apiGroup: rbac.authorization.k8s.io

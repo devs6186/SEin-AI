@@ -1,0 +1,57 @@
+name: model-lifecycle
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "lifecycle action"
+        required: true
+        default: "retrain"
+        type: choice
+        options:
+          - retrain
+          - rollback
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Retrain and gate promotion
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.action == 'retrain' }}
+        run: |
+          python scripts/retrain_and_promote.py \
+            --registry-dir registry \
+            --min-auc-absolute 0.60 \
+            --min-auc-improvement 0.00
+
+      - name: Roll back to previous model
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'rollback' }}
+        run: |
+          python scripts/rollback_model.py --registry-dir registry
+
+      - name: Upload lifecycle reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-lifecycle-reports
+          path: |
+            registry/promotion_report.json
+            registry/rollback_report.json
+            registry/current.json
